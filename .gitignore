@@ -1,0 +1,10 @@
+docs/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+project_title.txt
+Fullstack_лабораторные_работы_1_семестр_2.pdf

@@ -1,0 +1,63 @@
+:root { color: #223b35; font-synthesis: none; }
+body { margin: 0; }
+.app-shell { max-width: 1120px; margin: 0 auto; padding: 0 32px 32px; }
+.site-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 28px 0; }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 23px; font-weight: 700; color: #176b5b; }
+.brand small { display: block; font-size: 12px; font-weight: 400; color: #61716c; margin-top: 4px; }
+.brand-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #176b5b; color: white; font-size: 32px; }
+.navigation { display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid #dce4df; padding-bottom: 16px; }
+.navigation a { color: #566a63; text-decoration: none; padding: 11px 18px; border-radius: 8px; font-size: 14px; }
+.navigation a.active { background: #e0eee7; color: #145846; font-weight: 700; }
+.navigation a:hover { background: #e9eeeb; }
+a:focus-visible { outline: 2px solid #176b5b; outline-offset: 3px; }
+main { min-height: 560px; padding: 32px 0; }
+.page-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 28px; }
+h1 { font-size: 32px; line-height: 1.2; margin: 8px 0 12px; letter-spacing: -1px; }
+h2 { font-size: 19px; margin: 28px 0 16px; }
+h3 { font-size: 16px; margin: 0 0 6px; }
+p { color: #61716c; line-height: 1.6; margin: 0; }
+.eyebrow { color: #176b5b; text-transform: uppercase; font-size: 11px; font-weight: 700; letter-spacing: 1.8px; }
+.member-filter { min-width: 190px !important; }
+.stats-grid, .family-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.stat { padding: 20px 24px; }
+.stat span { color: #61716c; font-size: 14px; }
+.stat strong { display: block; font-size: 30px; color: #176b5b; margin-top: 10px; }
+.medicine-list { display: grid; gap: 12px; }
+.medicine-card { display: flex; align-items: center; gap: 24px; padding: 20px 24px; }
+.medicine-card time { font-size: 22px; font-weight: 700; color: #176b5b; }
+.medicine-info { flex: 1; }
+.medicine-info p, .medicine-info small { font-size: 13px; color: #61716c; }
+.medicine-card button { min-width: 104px; }
+.family-card { padding: 24px; }
+.family-card h2 { margin: 18px 0 6px; }
+.family-count { margin-top: 24px; font-size: 14px; font-weight: 700; }
+.family-card ul { padding-left: 18px; color: #61716c; font-size: 14px; line-height: 2; }
+.settings-card { padding: 20px 24px; margin-bottom: 20px; }
+.filter-row { margin-bottom: 20px; }
+.muted { color: #61716c; font-size: 13px; }
+thead { background: #edf3ef; }
+@media (max-width: 650px) {
+  .app-shell { padding: 0 16px 24px; }
+  .site-header { align-items: flex-start; flex-direction: column; padding: 20px 0; }
+  .navigation { gap: 4px; }
+  .navigation a { padding: 10px; font-size: 13px; }
+  .page-heading { align-items: stretch; flex-direction: column; gap: 16px; }
+  h1 { font-size: 28px; }
+  .stats-grid { gap: 8px; }
+  .stat { padding: 16px 10px; }
+  .stat span { font-size: 12px; }
+  .family-grid { grid-template-columns: 1fr; }
+  .medicine-card { flex-wrap: wrap; padding: 18px; gap: 16px; }
+  .medicine-info { flex-basis: calc(100% - 90px); }
+  .medicine-card button { margin-left: auto; }
+}
+@media print {
+  .no-print { display: none !important; }
+  body { background: white !important; }
+  .app-shell { max-width: none; padding: 0; }
+  main { min-height: 0; padding: 0; }
+  .page-heading { margin-bottom: 20px; }
+  .MuiTableContainer-root { overflow: visible !important; }
+  th, td { padding: 10px !important; }
+  tr { break-inside: avoid; }
+}
