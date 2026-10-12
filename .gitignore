@@ -8,3 +8,8 @@ dist/
 *.log
 project_title.txt
 Fullstack_лабораторные_работы_1_семестр_2.pdf
+# Python backend
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
