@@ -13,3 +13,7 @@ export type Medicine = {
   note: string;
   taken: boolean;
 };
+
+export type MemberInput = Omit<FamilyMember, 'id'>;
+export type MedicineInput = Omit<Medicine, 'id'>;
+export type FamilyData = { family: FamilyMember[]; medicines: Medicine[] };

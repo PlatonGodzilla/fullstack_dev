@@ -1,12 +1,13 @@
 import { MenuItem, TextField } from '@mui/material';
-import { family } from '../data';
+import type { FamilyMember } from './types';
 
 type Props = {
+  family: FamilyMember[];
   value: number;
   onChange: (value: number) => void;
 };
 
-export default function MemberFilter({ value, onChange }: Props) {
+export default function MemberFilter({ family, value, onChange }: Props) {
   return (
     <TextField select label="Член семьи" value={value} onChange={(event) => onChange(Number(event.target.value))} size="small" className="member-filter no-print">
       <MenuItem value={0}>Вся семья</MenuItem>

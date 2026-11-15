@@ -61,3 +61,28 @@ thead { background: #edf3ef; }
   th, td { padding: 10px !important; }
   tr { break-inside: avoid; }
 }
+
+.form-fields { display: grid; gap: 20px; padding-top: 12px !important; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.medicine-card .card-actions { justify-content: flex-end; max-width: 220px; }
+.medicine-card .card-actions button { min-width: 0; }
+.family-card .card-actions { margin-top: 16px; }
+.empty-state { padding: 32px; text-align: center; }
+.empty-state h2 { margin-top: 0; }
+.medicine-info { min-width: 0; }
+h1, h2, h3, p, li, small, td { overflow-wrap: anywhere; }
+.medicine-card { transition: background-color 180ms ease; }
+.medicine-card.is-taken { background-color: #edf6f0; }
+.medicine-card, .family-card, .empty-state { animation: appear 180ms ease-out; }
+@keyframes appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 900px) {
+  .medicine-card { flex-wrap: wrap; }
+  .medicine-card .card-actions { max-width: none; width: 100%; }
+}
+@media (max-width: 650px) {
+  .medicine-card .card-actions button { margin-left: 0; }
+  .empty-state { padding: 24px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
