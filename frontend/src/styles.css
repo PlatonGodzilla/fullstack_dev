@@ -86,3 +86,8 @@ h1, h2, h3, p, li, small, td { overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.auth-card { max-width: 420px; margin: 24px auto; padding: 28px; }
+.auth-card h1 { margin: 0; }
+.account { display: flex; align-items: center; gap: 12px; max-width: 100%; }
+.account span { overflow-wrap: anywhere; }

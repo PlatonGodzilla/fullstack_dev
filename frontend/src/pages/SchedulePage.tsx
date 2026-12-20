@@ -9,13 +9,14 @@ import ConfirmDialog from '../shared/ui/ConfirmDialog';
 import EmptyState from '../shared/ui/EmptyState';
 
 type Props = FamilyData & {
-  onSave: (values: MedicineInput, id?: number) => void;
-  onDelete: (id: number) => void;
-  onToggleTaken: (id: number) => void;
+  onSave: (values: MedicineInput, id?: number) => Promise<void>;
+  onDelete: (id: number) => Promise<void>;
+  onToggleTaken: (id: number, taken: boolean) => void;
+  saving: boolean;
   onNotify: (message: string) => void;
 };
 
-export default function SchedulePage({ family, medicines, onSave, onDelete, onToggleTaken, onNotify }: Props) {
+export default function SchedulePage({ family, medicines, onSave, onDelete, onToggleTaken, saving, onNotify }: Props) {
   const [memberId, setMemberId] = useState(0);
   const [editing, setEditing] = useState<Medicine | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -33,7 +34,7 @@ export default function SchedulePage({ family, medicines, onSave, onDelete, onTo
     <>
       <div className="page-heading">
         <div><p className="eyebrow">Ежедневная забота</p><h1>Расписание на день</h1><p>Все приёмы лекарств вашей семьи в одном месте.</p></div>
-        <Button variant="contained" disabled={family.length === 0} onClick={() => openForm(null)}>Добавить приём</Button>
+        <Button variant="contained" disabled={saving || family.length === 0} onClick={() => openForm(null)}>Добавить приём</Button>
       </div>
       <div className="filter-row"><MemberFilter family={family} value={memberId} onChange={setMemberId} /></div>
       <div className="stats-grid" aria-live="polite">
@@ -46,15 +47,22 @@ export default function SchedulePage({ family, medicines, onSave, onDelete, onTo
         : visibleMedicines.length === 0 ? <EmptyState title="Приёмов пока нет">Добавьте приём для выбранного человека или выберите другого члена семьи.</EmptyState>
         : <div className="medicine-list">{visibleMedicines.map((medicine) => (
           <MedicineCard key={medicine.id} medicine={medicine} family={family}>
-            <Button variant={medicine.taken ? 'outlined' : 'contained'} onClick={() => onToggleTaken(medicine.id)} aria-label={`${medicine.taken ? 'Отменить приём' : 'Отметить принятым'}: ${medicine.name}`}>
+            <Button variant={medicine.taken ? 'outlined' : 'contained'} disabled={saving} onClick={() => onToggleTaken(medicine.id, !medicine.taken)} aria-label={`${medicine.taken ? 'Отменить приём' : 'Отметить принятым'}: ${medicine.name}`}>
               {medicine.taken ? 'Отменить' : 'Принято'}
             </Button>
-            <Button onClick={() => openForm(medicine)} aria-label={`Редактировать: ${medicine.name}`}>Изменить</Button>
-            <Button color="error" onClick={() => setDeleting(medicine)} aria-label={`Удалить: ${medicine.name}`}>Удалить</Button>
+            <Button disabled={saving} onClick={() => openForm(medicine)} aria-label={`Редактировать: ${medicine.name}`}>Изменить</Button>
+            <Button color="error" disabled={saving} onClick={() => setDeleting(medicine)} aria-label={`Удалить: ${medicine.name}`}>Удалить</Button>
           </MedicineCard>
         ))}</div>}
-      {formOpen && <MedicineForm medicine={editing} family={family} initialMemberId={memberId} onClose={() => setFormOpen(false)} onSave={(values, id) => { onSave(values, id); onNotify('Запись о приёме сохранена.'); }} />}
-      {deleting && <ConfirmDialog title="Удалить приём?" message={`${deleting.name}, ${deleting.time}. Запись будет удалена из расписания.`} onCancel={() => setDeleting(null)} onConfirm={() => { onDelete(deleting.id); setDeleting(null); onNotify('Приём удалён.'); }} />}
+      {formOpen && <MedicineForm medicine={editing} family={family} initialMemberId={memberId} onClose={() => setFormOpen(false)} onSave={async (values, id) => {
+        await onSave(values, id);
+        onNotify('Запись о приёме сохранена.');
+      }} />}
+      {deleting && <ConfirmDialog title="Удалить приём?" message={`${deleting.name}, ${deleting.time}. Запись будет удалена из расписания.`} onCancel={() => setDeleting(null)} onConfirm={async () => {
+        await onDelete(deleting.id);
+        setDeleting(null);
+        onNotify('Приём удалён.');
+      }} />}
     </>
   );
 }

@@ -18,27 +18,30 @@ def save_changes(db: Session):
         ) from None
 
 
-def get_member(db: Session, member_id: int):
-    member = db.get(FamilyMember, member_id)
+def get_member(db: Session, owner_id: int, member_id: int):
+    member = db.scalar(select(FamilyMember).where(
+        FamilyMember.id == member_id, FamilyMember.owner_id == owner_id
+    ))
     if member is None:
         raise HTTPException(status_code=404, detail="Член семьи не найден.")
     return member
 
 
-def list_members(db: Session):
-    return db.scalars(select(FamilyMember).order_by(FamilyMember.id)).all()
+def list_members(db: Session, owner_id: int):
+    query = select(FamilyMember).where(FamilyMember.owner_id == owner_id)
+    return db.scalars(query.order_by(FamilyMember.id)).all()
 
 
-def create_member(db: Session, data: FamilyMemberInput):
-    member = FamilyMember(**data.model_dump())
+def create_member(db: Session, owner_id: int, data: FamilyMemberInput):
+    member = FamilyMember(owner_id=owner_id, **data.model_dump())
     db.add(member)
     save_changes(db)
     db.refresh(member)
     return member
 
 
-def update_member(db: Session, member_id: int, data: FamilyMemberInput):
-    member = get_member(db, member_id)
+def update_member(db: Session, owner_id: int, member_id: int, data: FamilyMemberInput):
+    member = get_member(db, owner_id, member_id)
     member.name = data.name
     member.description = data.description
     save_changes(db)
@@ -46,8 +49,8 @@ def update_member(db: Session, member_id: int, data: FamilyMemberInput):
     return member
 
 
-def delete_member(db: Session, member_id: int):
-    member = get_member(db, member_id)
+def delete_member(db: Session, owner_id: int, member_id: int):
+    member = get_member(db, owner_id, member_id)
     medicine_id = db.scalar(select(Medicine.id).where(Medicine.member_id == member_id).limit(1))
     if medicine_id is not None:
         raise HTTPException(
@@ -58,23 +61,27 @@ def delete_member(db: Session, member_id: int):
     save_changes(db)
 
 
-def get_medicine(db: Session, medicine_id: int):
-    medicine = db.get(Medicine, medicine_id)
+def owned_medicines(owner_id: int):
+    return select(Medicine).join(Medicine.member).where(FamilyMember.owner_id == owner_id)
+
+
+def get_medicine(db: Session, owner_id: int, medicine_id: int):
+    medicine = db.scalar(owned_medicines(owner_id).where(Medicine.id == medicine_id))
     if medicine is None:
         raise HTTPException(status_code=404, detail="Запись о приёме не найдена.")
     return medicine
 
 
-def list_medicines(db: Session, member_id: int | None):
-    query = select(Medicine).order_by(Medicine.time, Medicine.id)
+def list_medicines(db: Session, owner_id: int, member_id: int | None):
+    query = owned_medicines(owner_id).order_by(Medicine.time, Medicine.id)
     if member_id is not None:
-        get_member(db, member_id)
+        get_member(db, owner_id, member_id)
         query = query.where(Medicine.member_id == member_id)
     return db.scalars(query).all()
 
 
-def create_medicine(db: Session, data: MedicineInput):
-    get_member(db, data.member_id)
+def create_medicine(db: Session, owner_id: int, data: MedicineInput):
+    get_member(db, owner_id, data.member_id)
     medicine = Medicine(**data.model_dump())
     db.add(medicine)
     save_changes(db)
@@ -82,9 +89,9 @@ def create_medicine(db: Session, data: MedicineInput):
     return medicine
 
 
-def update_medicine(db: Session, medicine_id: int, data: MedicineInput):
-    medicine = get_medicine(db, medicine_id)
-    get_member(db, data.member_id)
+def update_medicine(db: Session, owner_id: int, medicine_id: int, data: MedicineInput):
+    medicine = get_medicine(db, owner_id, medicine_id)
+    get_member(db, owner_id, data.member_id)
     medicine.member_id = data.member_id
     medicine.name = data.name
     medicine.dose = data.dose
@@ -96,7 +103,15 @@ def update_medicine(db: Session, medicine_id: int, data: MedicineInput):
     return medicine
 
 
-def delete_medicine(db: Session, medicine_id: int):
-    medicine = get_medicine(db, medicine_id)
+def update_medicine_taken(db: Session, owner_id: int, medicine_id: int, taken: bool):
+    medicine = get_medicine(db, owner_id, medicine_id)
+    medicine.taken = taken
+    save_changes(db)
+    db.refresh(medicine)
+    return medicine
+
+
+def delete_medicine(db: Session, owner_id: int, medicine_id: int):
+    medicine = get_medicine(db, owner_id, medicine_id)
     db.delete(medicine)
     save_changes(db)

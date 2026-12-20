@@ -6,10 +6,11 @@ import type { FamilyData } from '../entities/types';
 type Props = FamilyData & {
   enabled: boolean;
   onEnabledChange: (enabled: boolean) => void;
-  onToggleTaken: (id: number) => void;
+  onToggleTaken: (id: number, taken: boolean) => void;
+  saving: boolean;
 };
 
-export default function RemindersPage({ family, medicines, enabled, onEnabledChange, onToggleTaken }: Props) {
+export default function RemindersPage({ family, medicines, enabled, onEnabledChange, onToggleTaken, saving }: Props) {
   const pendingMedicines = medicines.filter((medicine) => !medicine.taken).sort((a, b) => a.time.localeCompare(b.time));
   return (
     <>
@@ -22,7 +23,7 @@ export default function RemindersPage({ family, medicines, enabled, onEnabledCha
         : pendingMedicines.length === 0 ? <Alert severity="success">Все приёмы отмечены. На сегодня всё!</Alert>
         : <div className="medicine-list">{pendingMedicines.map((medicine) => (
           <MedicineCard key={medicine.id} medicine={medicine} family={family}>
-            <Button variant="contained" onClick={() => onToggleTaken(medicine.id)} aria-label={`Отметить принятым: ${medicine.name}`}>Принято</Button>
+            <Button variant="contained" disabled={saving} onClick={() => onToggleTaken(medicine.id, true)} aria-label={`Отметить принятым: ${medicine.name}`}>Принято</Button>
           </MedicineCard>
         ))}</div>}
     </>

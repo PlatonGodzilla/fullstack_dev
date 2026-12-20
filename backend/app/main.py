@@ -6,9 +6,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from .database import get_db
-from .routers import family, medicines
+from .routers import auth, family, medicines
 
-app = FastAPI(title="Близкие — API", version="0.2.0")
+app = FastAPI(title="Близкие — API", version="0.4.0")
+app.include_router(auth.router)
 app.include_router(family.router)
 app.include_router(medicines.router)
 

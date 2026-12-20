@@ -25,7 +25,33 @@ class MedicineInput(BaseModel):
     taken: bool = Field(default=False, strict=True)
 
 
+class MedicineTaken(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    taken: bool = Field(strict=True)
+
+
 class MedicineRead(MedicineInput):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+
+
+class Credentials(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    username: str = Field(min_length=3, max_length=32, pattern=r"^[a-zA-Z0-9_]+$")
+    password: str = Field(min_length=8, max_length=128, repr=False)
+
+
+class UserRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+
+
+class AccessToken(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
